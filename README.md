@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+Shopez is a modern, AI-enhanced e-commerce storefront designed to bridge the gap between traditional online shopping and intelligent product discovery. At its core, the platform focuses on speed, minimalist design, and leveraging Large Language Models (LLMs) to personalize the user journey.
 
-# Run and deploy your AI Studio app
+Core Philosophy
+Most e-commerce platforms rely on rigid category filters. Shopez is built with the "Search-First" philosophy, allowing users to interact with the catalog using natural language. Instead of clicking through endless menus, users can find exactly what they need through an intuitive, conversational interface.
 
-This contains everything you need to run your app locally.
+Key Functional Areas
+Intelligent Product Discovery: Integrated with the Gemini API to interpret complex user queries, providing relevant product suggestions even when the user doesn't know the specific name of an item.
 
-View your app in AI Studio: https://ai.studio/apps/c878894f-6f7d-43f7-b960-e3cadd21617e
+Performance-Centric Architecture: Built on a stack optimized for low latency and high Core Web Vitals, ensuring that product pages and high-resolution images load instantly.
 
-## Run Locally
+Adaptive UI/UX: A fully responsive interface that utilizes modern CSS frameworks to ensure a "native-app" feel on mobile devices while maintaining a robust, feature-rich experience on desktops.
 
-**Prerequisites:**  Node.js
+Seamless State Management: Handles complex client-side interactions—such as real-time cart updates, wishlist persistence, and user authentication states—without compromising page speed.
 
+Target Audience
+Modern Consumers: Who value quick, intelligent search and a clutter-free shopping environment.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Developers: Looking for a clean, modular codebase that demonstrates how to integrate generative AI into a standard retail workflow.
