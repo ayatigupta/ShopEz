@@ -112,9 +112,9 @@ export const ProductDetailView = ({ product, onAddToCart, onViewProduct }: Produ
         <section className="space-y-12">
           <h2 className="text-4xl font-serif font-black text-shopez-text">you might also like</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
-            {relatedProducts.map(p => (
+            {relatedProducts.map((p, index) => (
               <ProductCard 
-                key={p.id} 
+                key={p.id || p._id || index} 
                 product={p} 
                 onView={onViewProduct}
                 onAddToCart={() => onAddToCart(p, 1)}

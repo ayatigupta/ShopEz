@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Filter, ChevronDown, Search, X } from 'lucide-react';
 import { PRODUCTS, CATEGORIES } from '../constants';
 import { ProductCard } from '../components/ProductCard';
 import { Product } from '../types';
 import { Button } from '../components/UI';
+import apiClient from '../services/apiClient';
 
 interface ProductListViewProps {
   onViewProduct: (id: string) => void;
@@ -18,9 +19,29 @@ export const ProductListView = ({ onViewProduct, onAddToCart, initialCategory, s
   const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'all');
   const [sortBy, setSortBy] = useState('newest');
   const [priceRange, setPriceRange] = useState(2000);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const products = await apiClient.getProducts();
+        setAllProducts(products);
+      } catch (error) {
+        console.error('Failed to load products:', error);
+        // Fallback to mock data
+        setAllProducts(PRODUCTS);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProducts();
+  }, []);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter(p => {
+    const productsToFilter = allProducts.length > 0 ? allProducts : PRODUCTS;
+    return productsToFilter.filter(p => {
       const matchesCategory = selectedCategory === 'all' || p.category.toLowerCase() === selectedCategory.toLowerCase();
       const matchesSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesPrice = p.price <= priceRange;
@@ -31,7 +52,7 @@ export const ProductListView = ({ onViewProduct, onAddToCart, initialCategory, s
       if (sortBy === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [selectedCategory, searchQuery, priceRange, sortBy]);
+  }, [allProducts, selectedCategory, searchQuery, priceRange, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -118,9 +139,9 @@ export const ProductListView = ({ onViewProduct, onAddToCart, initialCategory, s
           {/* Product Grid */}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12">
-              {filteredProducts.map((product) => (
+              {filteredProducts.map((product, index) => (
                 <ProductCard 
-                  key={product.id} 
+                  key={product.id || product._id || index} 
                   product={product} 
                   onView={onViewProduct} 
                   onAddToCart={onAddToCart} 

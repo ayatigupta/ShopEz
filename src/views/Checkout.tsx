@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { CreditCard, MapPin, Truck, CheckCircle2, ArrowRight } from 'lucide-react';
+import { CreditCard, MapPin, Truck, CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
 import { Button } from '../components/UI';
 import { Product } from '../types';
+import apiClient from '../services/apiClient';
 
 interface CheckoutViewProps {
   cart: { product: Product; quantity: number }[];
@@ -15,18 +16,39 @@ export const CheckoutView = ({ cart, onComplete, onBack }: CheckoutViewProps) =>
   const [step, setStep] = useState(1);
   const [address, setAddress] = useState({ name: '', street: '', city: '', zip: '' });
   const [payment, setPayment] = useState({ method: 'card', details: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const total = subtotal + (subtotal > 500 ? 0 : 50);
 
-  const handleFinish = () => {
-    onComplete({
-      id: `ORD-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-      items: cart,
-      total,
-      address: `${address.street}, ${address.city}`,
-      date: new Date().toLocaleDateString()
-    });
+  const handleFinish = async () => {
+    setIsLoading(true);
+    setError('');
+    
+    try {
+      // Prepare order items
+      const orderItems = cart.map(item => ({
+        productId: item.product.id,
+        quantity: item.quantity,
+        price: item.product.price
+      }));
+
+      // Create order via API
+      const response = await apiClient.createOrder(
+        orderItems,
+        total,
+        `${address.street}, ${address.city} ${address.zip}`
+      );
+
+      onComplete({
+        ...response,
+        date: new Date().toLocaleDateString()
+      });
+    } catch (err: any) {
+      setError(err.message || 'Failed to create order. Please try again.');
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -53,6 +75,12 @@ export const CheckoutView = ({ cart, onComplete, onBack }: CheckoutViewProps) =>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
         <div className="md:col-span-2 space-y-8">
+          {error && (
+            <div className="bg-shopez-danger/10 text-shopez-danger p-4 rounded-2xl flex items-start gap-3 text-xs font-bold lowercase">
+              <AlertCircle size={18} className="shrink-0" />
+              <p>{error}</p>
+            </div>
+          )}
           {step === 1 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
               <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
@@ -111,7 +139,9 @@ export const CheckoutView = ({ cart, onComplete, onBack }: CheckoutViewProps) =>
               </div>
               <div className="flex gap-4">
                 <Button variant="ghost" onClick={() => setStep(2)}>Back</Button>
-                <Button onClick={handleFinish} className="flex-1">Place Order</Button>
+                <Button onClick={handleFinish} className="flex-1" disabled={isLoading}>
+                  {isLoading ? 'processing...' : 'Place Order'}
+                </Button>
               </div>
             </motion.div>
           )}

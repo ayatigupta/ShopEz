@@ -12,7 +12,8 @@ interface ProductCardProps {
 export const ProductCard = ({ product, onView, onAddToCart }: ProductCardProps) => {
   // Soft background colors based on category or random
   const bgColors = ['bg-shopez-sky/20', 'bg-shopez-accent/20', 'bg-shopez-secondary/20', 'bg-shopez-sage/20'];
-  const bgColor = bgColors[product.id.length % bgColors.length];
+  const productId = product.id || product._id || '';
+  const bgColor = bgColors[productId.length % bgColors.length];
 
   return (
     <div className="group space-y-4">
@@ -33,7 +34,7 @@ export const ProductCard = ({ product, onView, onAddToCart }: ProductCardProps) 
         {/* Quick Actions Overlay */}
         <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-3">
           <button 
-            onClick={() => onView(product.id)}
+            onClick={() => onView(productId)}
             className="circle-button bg-white text-shopez-text shadow-lg hover:bg-shopez-primary hover:text-white"
           >
             <Eye size={20} />
@@ -50,7 +51,7 @@ export const ProductCard = ({ product, onView, onAddToCart }: ProductCardProps) 
       {/* Content */}
       <div className="px-2 text-center">
         <h3 
-          onClick={() => onView(product.id)}
+          onClick={() => onView(productId)}
           className="text-xl font-serif font-black text-shopez-text mb-1 cursor-pointer hover:text-shopez-primary transition-colors"
         >
           {product.name}

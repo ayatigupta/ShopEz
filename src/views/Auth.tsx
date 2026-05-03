@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button } from '../components/UI';
+import apiClient from '../services/apiClient';
 
 interface AuthViewProps {
   mode: 'login' | 'signup';
@@ -22,17 +23,19 @@ export const AuthView = ({ mode, onAuthSuccess, onSwitchMode }: AuthViewProps) =
     setError('');
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      if (email === 'admin@shopez.com' && password === 'admin123') {
-        onAuthSuccess({ id: 'admin-1', email, name: 'Admin User', role: 'admin' });
-      } else if (email.includes('@') && password.length >= 6) {
-        onAuthSuccess({ id: 'user-1', email, name: name || 'Demo User', role: 'user' });
+    try {
+      if (mode === 'login') {
+        const response = await apiClient.login(email, password);
+        onAuthSuccess(response);
       } else {
-        setError('Invalid credentials. Try admin@shopez.com / admin123');
+        const response = await apiClient.register(email, password, name);
+        onAuthSuccess(response);
       }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (

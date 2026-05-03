@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Search, ShoppingCart, Eye, Star, ArrowRight } from 'lucide-react';
 import { CATEGORIES, PRODUCTS } from '../constants';
 import { ProductCard } from '../components/ProductCard';
 import { Product } from '../types';
 import { Button } from '../components/UI';
+import apiClient from '../services/apiClient';
 
 interface HomeViewProps {
   onNavigate: (view: string) => void;
@@ -14,7 +15,27 @@ interface HomeViewProps {
 }
 
 export const HomeView = ({ onNavigate, onViewProduct, onAddToCart }: HomeViewProps) => {
-  const featuredProducts = PRODUCTS.filter(p => p.isBestseller).slice(0, 4);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const products = await apiClient.getProducts();
+        // Filter featured products from API response
+        const featured = products.filter((p: any) => p.isBestseller).slice(0, 4);
+        setFeaturedProducts(featured.length > 0 ? featured : products.slice(0, 4));
+      } catch (error) {
+        console.error('Failed to load featured products:', error);
+        // Fallback to mock data if API fails
+        setFeaturedProducts(PRODUCTS.filter(p => p.isBestseller).slice(0, 4));
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProducts();
+  }, []);
 
   return (
     <div className="space-y-20 pb-20">
@@ -109,9 +130,9 @@ export const HomeView = ({ onNavigate, onViewProduct, onAddToCart }: HomeViewPro
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
-          {featuredProducts.map((product) => (
+          {featuredProducts.map((product, index) => (
             <ProductCard 
-              key={product.id} 
+              key={product.id || product._id || index} 
               product={product} 
               onView={onViewProduct}
               onAddToCart={onAddToCart}
